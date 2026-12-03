@@ -15,6 +15,9 @@
     "make": "npm --prefix ../app run build && electron-forge make",
     "icons": "node scripts/make-icon.mjs"
   },
+  "overrides": {
+    "tar": "^8.1.0"
+  },
   "devDependencies": {
     "@electron-forge/cli": "^8.0.1",
     "@electron-forge/maker-deb": "^8.0.1",
