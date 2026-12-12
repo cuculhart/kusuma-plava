@@ -13,7 +13,7 @@
     "@kimetron/core": "*",
     "@kimetron/dom": "*",
     "@kimetron/react": "*",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "inimbal": "*",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
