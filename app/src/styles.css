@@ -478,6 +478,7 @@ body,
 .canvas-wrap.capturing .page-nav,
 .canvas-wrap.capturing .side-rail,
 .canvas-wrap.capturing .side-panel,
+.canvas-wrap.capturing .tip-card,
 .canvas-wrap.capturing .scroll-nav,
 .canvas-wrap.capturing .canvas-hint,
 .canvas-wrap.capturing .img-ghost,
@@ -1452,6 +1453,135 @@ body,
   color: var(--muted, #888);
   font-size: 11px;
   flex-shrink: 0;
+}
+
+/* ── ? ヘルプパネル（用途別Q&A） ── */
+.side-panel.help {
+  width: 400px;
+  max-width: calc(100% - 60px);
+}
+
+.help-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.help-sec {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  /* flex アイテムの既定 shrink で開いたセクションが潰れないよう固定
+     （overflow:hidden だと min-height:auto が 0 扱いになるため） */
+  flex-shrink: 0;
+}
+
+.help-sec > summary {
+  cursor: pointer;
+  padding: 6px 8px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.help-sec[open] > summary {
+  border-bottom: 1px solid var(--line);
+}
+
+.help-qa {
+  padding: 6px 8px 8px;
+}
+
+.help-qa + .help-qa {
+  border-top: 1px dashed var(--line);
+}
+
+.help-q {
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.help-q::before {
+  content: 'Q. ';
+  color: var(--accent, #666);
+}
+
+.help-a {
+  color: var(--muted, #666);
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+.help-web {
+  font-size: 12px;
+  color: var(--accent, #666);
+  flex-shrink: 0;
+}
+
+/* ── 起動時ヒントカード ── */
+.tip-card {
+  position: absolute;
+  right: 44px;
+  bottom: 14px;
+  width: 300px;
+  max-width: calc(100% - 60px);
+  z-index: 9;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+  font-size: 12px;
+  color: var(--text);
+}
+
+.tip-card .tip-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.tip-card .tip-head button {
+  border: none;
+  background: none;
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.tip-card .tip-body {
+  padding: 8px;
+  line-height: 1.7;
+}
+
+.tip-card .tip-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-top: 1px solid var(--line);
+}
+
+.tip-card .tip-foot .tip-more {
+  border: none;
+  background: none;
+  color: var(--accent, #666);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.tip-card .tip-foot label {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--muted, #888);
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 .page-nav.collapsed {

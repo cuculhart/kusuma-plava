@@ -233,10 +233,21 @@ async function createWindow() {
 
   if (app.isPackaged) {
     // Packaged build: the bundled renderer is copied in by
-    // extraResource (it lives outside this package - app/dist)
-    await mainWindow.loadFile(
-      path.join(process.resourcesPath, 'dist', 'index.html'),
-    )
+    // extraResource (it lives outside this package - app/dist).
+    // On first launch after extraction, antivirus scanning can still
+    // hold the freshly-written files and loadFile fails transiently
+    // with ERR_FAILED - retry briefly instead of dying on the spot.
+    const indexPath = path.join(process.resourcesPath, 'dist', 'index.html')
+    const deadline = Date.now() + 15000
+    for (;;) {
+      try {
+        await mainWindow.loadFile(indexPath)
+        break
+      } catch (e) {
+        if (Date.now() >= deadline) throw e
+        await new Promise((r) => setTimeout(r, 1000))
+      }
+    }
   } else {
     // In development, load from the Vite dev server. Candidate ports
     // are probed via HTTP and only a page actually titled Kusuma Plava

@@ -42,6 +42,7 @@ import {
   type VFlow,
 } from 'inimbal';
 import { About } from './About';
+import { Help, STARTUP_TIPS } from './Help';
 import { RightDock, DocProps } from './Inspector';
 import { LinkWires, type LinkSel } from './LinkWires';
 import { MenuPane, type ShapeTool, type Theme } from './MenuPane';
@@ -597,8 +598,18 @@ export function App() {
   // v0.11: 右側メニュー — 頁ナビ・章・文書設定を右端レールの
   // フロートパネルへ折りたためる（入力欄を広く使うため）
   const [sidePanel, setSidePanel] = useState<
-    'nav' | 'chap' | 'doc' | null
+    'nav' | 'chap' | 'doc' | 'help' | null
   >('nav');
+  // 起動時ヒント — 毎回1件をローテーション表示。'kusuma-tip-off'='1' で
+  // 以降表示しない、'kusuma-tip-idx' で表示順を持ち回る
+  const [tipOpen, setTipOpen] = useState(
+    () => localStorage.getItem('kusuma-tip-off') !== '1',
+  );
+  const [tipIdx] = useState(() => {
+    const n = Number(localStorage.getItem('kusuma-tip-idx') ?? '0') || 0;
+    localStorage.setItem('kusuma-tip-idx', String(n + 1));
+    return n % STARTUP_TIPS.length;
+  });
   const [activePage, setActivePage] = useState(0);
   const [shapeTool, setShapeTool] = useState<ShapeTool | null>(null);
   const [shapeDrag, setShapeDrag] = useState<{
@@ -1562,6 +1573,10 @@ export function App() {
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       if (!writeModeRef.current) return;
+      // フロートUI（サイドパネル・ヒントカード）上のホイールは
+      // パネル自身のスクロールへ使わせ、頁送りしない
+      if ((e.target as HTMLElement).closest?.('.side-panel, .tip-card'))
+        return;
       e.preventDefault();
       e.stopPropagation();
       if (e.ctrlKey || e.metaKey) return;
@@ -5342,6 +5357,15 @@ export function App() {
             >
               設
             </button>
+            <button
+              className={sidePanel === 'help' ? 'active' : ''}
+              title={t('side.help')}
+              onClick={() =>
+                setSidePanel((p) => (p === 'help' ? null : 'help'))
+              }
+            >
+              ?
+            </button>
           </div>
           {sidePanel === 'nav' && (
             <PageNav
@@ -5392,6 +5416,52 @@ export function App() {
               </div>
               <div className="sp-body">
                 <DocProps {...docPropsObj} t={t} />
+              </div>
+            </div>
+          )}
+          {/* ? ヘルプ — 用途別Q&Aの操作ガイド（右レールと同じ
+              フロートパネル。表示中モードを見出しに出す） */}
+          {sidePanel === 'help' && (
+            <Help
+              writeMode={writeMode}
+              onClose={() => setSidePanel(null)}
+            />
+          )}
+          {/* 起動時ヒント — 毎回1件ローテーション。? パネルへの導線を兼ねる */}
+          {tipOpen && (
+            <div className="tip-card">
+              <div className="tip-head">
+                <span>{t('tip.title')}</span>
+                <button
+                  title={t('chain.close')}
+                  onClick={() => setTipOpen(false)}
+                >
+                  ×
+                </button>
+              </div>
+              <div className="tip-body">{STARTUP_TIPS[tipIdx]}</div>
+              <div className="tip-foot">
+                <button
+                  className="tip-more"
+                  onClick={() => {
+                    setSidePanel('help');
+                    setTipOpen(false);
+                  }}
+                >
+                  {t('tip.more')}
+                </button>
+                <label>
+                  <input
+                    type="checkbox"
+                    onChange={(e) => {
+                      if (e.currentTarget.checked) {
+                        localStorage.setItem('kusuma-tip-off', '1');
+                        setTipOpen(false);
+                      }
+                    }}
+                  />
+                  {t('tip.off')}
+                </label>
               </div>
             </div>
           )}
